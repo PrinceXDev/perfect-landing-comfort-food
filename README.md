@@ -18,7 +18,14 @@ it is the whole interaction model.
 npm install
 npm run dev        # http://localhost:4321
 npm run build      # static output to ./dist/
-npm test           # Playwright + axe-core, headless Chromium
+npm test           # Playwright + axe-core, headless Chromium — spins up a local dev server
+```
+
+To run the same test suite against the deployed site instead of a local server,
+set `PLAYWRIGHT_BASE_URL` (this skips the local `webServer` step entirely):
+
+```sh
+PLAYWRIGHT_BASE_URL=https://the-2-am-fridge.netlify.app npm test
 ```
 
 ## The one-variable architecture
