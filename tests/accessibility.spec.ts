@@ -25,7 +25,23 @@ test("home page has no axe violations with the fridge door open", async ({ page 
 test("home page has no axe violations with a story panel open", async ({ page }) => {
   await page.goto("/");
   await page.locator('[data-shelf-act="top-shelf"] [data-shelf-item]').first().click();
-  await page.waitForSelector("[data-story-panel]:not([hidden])");
+  await expect(page.locator("[data-story-panel]")).toBeVisible();
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+});
+
+test("home page has no axe violations in lit (high-contrast) mode", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("[data-lit-toggle]").click();
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+});
+
+test("accessibility page has no axe violations in lit (high-contrast) mode", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("[data-lit-toggle]").click();
+  await page.goto("/accessibility");
+  await expect(page.locator("html")).toHaveAttribute("data-lit", "true");
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
 });

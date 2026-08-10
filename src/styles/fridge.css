@@ -24,7 +24,7 @@
   }
 
   .hero {
-    min-height: 100vh;
+    min-height: 100svh;
     display: grid;
     place-items: center;
     text-align: center;
@@ -88,15 +88,13 @@
     opacity: 0.85;
     animation: breathe 3.2s ease-in-out infinite;
     touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   @keyframes breathe {
     0%, 100% { box-shadow: 0 0 6px 1px color-mix(in oklch, var(--color-fridge-glass) 60%, transparent); }
     50% { box-shadow: 0 0 16px 4px color-mix(in oklch, var(--color-fridge-glass) 80%, transparent); }
-  }
-
-  html[data-motion="off"] .pull-tab {
-    animation: none;
   }
 
   .hero__line {
@@ -319,7 +317,6 @@
   .jar-puzzle__blocker[data-moved="true"] {
     opacity: 0.35;
     transform: translateX(var(--jar-blocker-shift, -120%));
-    pointer-events: none;
   }
 
   .jar-puzzle__blocker[data-jar-blocker="1"][data-moved="true"] {
@@ -353,7 +350,7 @@
 
   /* --- Close act --- */
   .close-act {
-    min-height: 80vh;
+    min-height: 80svh;
     display: grid;
     place-items: center;
     text-align: center;
@@ -379,5 +376,18 @@
   .close-act__reheat:hover,
   .close-act__reheat:focus-visible {
     background: color-mix(in oklch, var(--color-kitchen-black-2) 70%, var(--color-fridge-glass) 10%);
+  }
+
+  /*
+    Under a real OS contrast theme, purely decorative layers add visual
+    noise the system palette can't account for — hide them rather than
+    let them render unforced on top of forced text/background colors.
+  */
+  @media (forced-colors: active) {
+    .kitchen-lightwell,
+    .shelf__condensation,
+    .shelf-item::after {
+      display: none;
+    }
   }
 }

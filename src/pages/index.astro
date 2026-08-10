@@ -9,8 +9,8 @@ import { topShelf, middleShelf, drawer, freezer, hiddenJar } from "../data/shelv
 	description="A pitch-black kitchen, a fridge door, and everything eaten alone at night."
 >
 	<header class="lit-toggle">
-		<a href="/accessibility">
-			<span class="lit-toggle__label-full">Accessibility</span>
+		<a href="/accessibility" aria-label="Accessibility">
+			<span class="lit-toggle__label-full" aria-hidden="true">Accessibility</span>
 			<span class="lit-toggle__label-short" aria-hidden="true">A11y</span>
 		</a>
 		<button type="button" data-motion-toggle aria-pressed="false">Motion</button>
@@ -102,10 +102,10 @@ import { topShelf, middleShelf, drawer, freezer, hiddenJar } from "../data/shelv
 						it.
 					</p>
 					<div class="jar-puzzle__front">
-						<button type="button" class="jar-puzzle__blocker anim" data-jar-blocker="0" aria-pressed="false">
+						<button type="button" class="jar-puzzle__blocker anim" data-jar-blocker="0">
 							Move the ice tray
 						</button>
-						<button type="button" class="jar-puzzle__blocker anim" data-jar-blocker="1" aria-pressed="false">
+						<button type="button" class="jar-puzzle__blocker anim" data-jar-blocker="1">
 							Move the bag of peas
 						</button>
 					</div>
@@ -136,38 +136,29 @@ import { topShelf, middleShelf, drawer, freezer, hiddenJar } from "../data/shelv
 		</article>
 	</main>
 
-	<div class="story-panel" data-story-panel hidden role="dialog" aria-modal="true" aria-labelledby="story-title">
-		<div class="story-panel__inner">
-			<button type="button" class="story-panel__close" data-story-close aria-label="Close story">
-				Close
-			</button>
-			<h2 id="story-title" data-story-title></h2>
-			<p data-story-body></p>
-		</div>
-	</div>
+	<dialog class="story-panel" data-story-panel aria-labelledby="story-title">
+		<button type="button" class="story-panel__close" data-story-close aria-label="Close story">
+			Close
+		</button>
+		<h2 id="story-title" data-story-title></h2>
+		<p data-story-body></p>
+	</dialog>
 </Layout>
 
 <style>
 	.story-panel {
-		position: fixed;
-		inset: 0;
-		z-index: 60;
-		background: color-mix(in oklch, var(--color-kitchen-black) 90%, transparent);
-		display: grid;
-		place-items: center;
-		padding: 2rem;
-	}
-
-	.story-panel[hidden] {
-		display: none;
-	}
-
-	.story-panel__inner {
 		max-width: 32rem;
+		width: calc(100% - 4rem);
 		background: var(--color-kitchen-black-2);
+		color: var(--color-text-lit);
+		border: none;
 		border-radius: 12px;
 		padding: 2.5rem;
 		position: relative;
+	}
+
+	.story-panel::backdrop {
+		background: color-mix(in oklch, var(--color-kitchen-black) 90%, transparent);
 	}
 
 	.story-panel__close {

@@ -1,4 +1,5 @@
 import { createSpring, stepSpring, isSpringSettled, type Spring } from "./spring";
+import { shouldAnimate } from "./motion";
 
 const NEIGHBOR_FALLOFF = 0.4;
 const IMPULSE_VELOCITY = 220;
@@ -46,14 +47,8 @@ function initGridNudge(grid: HTMLElement) {
     }
   };
 
-  const motionAllowed = () => {
-    if (document.documentElement.dataset.motion === "off") return false;
-    if (document.documentElement.dataset.motion === "on") return true;
-    return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  };
-
   const nudge = (index: number) => {
-    if (!motionAllowed()) return;
+    if (!shouldAnimate()) return;
     states.forEach((state, i) => {
       const distance = Math.abs(i - index);
       if (distance === 0) {

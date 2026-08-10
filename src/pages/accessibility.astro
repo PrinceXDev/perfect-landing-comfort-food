@@ -83,14 +83,20 @@ import Layout from "../layouts/Layout.astro";
 			<section aria-labelledby="contrast-heading">
 				<h2 id="contrast-heading">Contrast &amp; the lit-kitchen mode</h2>
 				<p>
-					The default palette is intentionally low-contrast in the dark (that's the whole point of
-					a kitchen at 2 a.m.), but a fully accessible alternative is one click away:
+					The default dark palette already clears <strong>7:1 (AAA)</strong> at its worst text
+					pair — measured in sRGB, not eyeballed. "Turn on the kitchen light" isn't there to
+					rescue the contrast; it's for anyone who needs or prefers a light background.
 					<strong>"Turn on the kitchen light"</strong> flattens the entire page — background,
-					shelf cards, freezer, everything — to a token pair that clears
-					<strong>7:1</strong> (WCAG 1.4.6, exceeding the 4.5:1 minimum in 1.4.3). This isn't a
-					separate theme maintained on the side: it's the same tokens, reassigned. The same
-					flattening happens automatically under <code>prefers-contrast: more</code> and
-					<code>forced-colors: active</code> (tested against Windows 11 Contrast Themes).
+					shelf cards, freezer, everything — to a token pair that also clears
+					<strong>7:1</strong>. This isn't a separate theme maintained on the side: it's the same
+					tokens, reassigned. <code>prefers-contrast: more</code> triggers that same authored
+					palette automatically. <code>forced-colors: active</code> (Windows Contrast Themes,
+					tested) is handled differently on purpose: the OS is going to override text,
+					background and link colors with its own system palette regardless of what we author, so
+					those tokens map to <code>Canvas</code>/<code>CanvasText</code>/<code>LinkText</code>
+					instead of literal colors the browser would ignore anyway — and the purely decorative
+					layers (the light glow, the condensation, the cast shadows) are hidden outright, since
+					they'd otherwise render unforced on top of a forced palette.
 				</p>
 				<p>
 					Palette values are authored in OKLCH for perceptually even steps, but contrast ratios
@@ -169,7 +175,7 @@ import Layout from "../layouts/Layout.astro";
 	}
 
 	.a11y-page a {
-		color: var(--color-fridge-light);
+		color: var(--color-link);
 	}
 
 	.a11y-page__footer {

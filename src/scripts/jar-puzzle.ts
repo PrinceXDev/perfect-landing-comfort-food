@@ -19,7 +19,7 @@ export function initJarPuzzle() {
       const id = blocker.dataset.jarBlocker ?? "";
       moved.add(id);
       blocker.dataset.moved = "true";
-      blocker.setAttribute("aria-pressed", "true");
+      blocker.disabled = true;
       checkComplete();
     });
   });

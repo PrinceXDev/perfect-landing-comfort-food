@@ -1,6 +1,8 @@
+import { canViewTransition } from "./motion";
+
 export function initShelfStory() {
   const items = document.querySelectorAll<HTMLButtonElement>("[data-shelf-item], [data-jar-item]");
-  const panel = document.querySelector<HTMLElement>("[data-story-panel]");
+  const panel = document.querySelector<HTMLDialogElement>("[data-story-panel]");
   const panelTitle = document.querySelector<HTMLElement>("[data-story-title]");
   const panelBody = document.querySelector<HTMLElement>("[data-story-body]");
   const closeBtn = document.querySelector<HTMLButtonElement>("[data-story-close]");
@@ -18,12 +20,11 @@ export function initShelfStory() {
       item.style.viewTransitionName = "";
       panelTitle.textContent = label;
       panelBody.textContent = story;
-      panel.hidden = false;
+      panel.showModal();
       panel.style.viewTransitionName = vtName;
-      closeBtn.focus();
     };
 
-    if (document.startViewTransition && !document.documentElement.matches('[data-motion="off"]')) {
+    if (canViewTransition()) {
       item.style.viewTransitionName = vtName;
       document.startViewTransition(apply);
     } else {
@@ -37,12 +38,11 @@ export function initShelfStory() {
 
     const apply = () => {
       panel.style.viewTransitionName = "";
-      panel.hidden = true;
+      panel.close();
       if (returningItem) returningItem.style.viewTransitionName = vtName;
-      returningItem?.focus();
     };
 
-    if (document.startViewTransition && !document.documentElement.matches('[data-motion="off"]')) {
+    if (canViewTransition()) {
       const transition = document.startViewTransition(apply);
       transition.finished.finally(() => {
         if (returningItem) returningItem.style.viewTransitionName = "";
@@ -58,7 +58,11 @@ export function initShelfStory() {
 
   closeBtn.addEventListener("click", closeStory);
 
-  panel.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeStory();
+  // <dialog> already closes on Escape and restores focus to the invoking
+  // element on its own — this just keeps our View Transition in the loop
+  // when the browser's native Escape handling fires `cancel`.
+  panel.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    closeStory();
   });
 }

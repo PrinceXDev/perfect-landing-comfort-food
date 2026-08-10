@@ -25,17 +25,25 @@
     }
 
     html:not([data-motion="on"]) .anim {
-      animation: none;
-      animation-timeline: none;
-      transition-duration: 1ms;
+      animation: none !important;
+      animation-timeline: none !important;
+      transition-duration: 1ms !important;
     }
 
     html:not([data-motion="on"]) .anim--crossfade {
-      transition: opacity 200ms linear;
+      transition: opacity 200ms linear !important;
     }
 
     html:not([data-motion="on"]) .door-panel {
-      transition: none;
+      transition: none !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion="on"]) ::view-transition-group(*),
+    html:not([data-motion="on"]) ::view-transition-old(*),
+    html:not([data-motion="on"]) ::view-transition-new(*) {
+      animation: none !important;
     }
   }
 }

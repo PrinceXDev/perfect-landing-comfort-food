@@ -1,19 +1,16 @@
+import { safeStorage } from "./safe-storage";
+
 const STORAGE_KEY = "fridge:motion";
 
 type MotionPref = "on" | "off";
 
 function getStoredPref(): MotionPref | null {
-  const stored = localStorage.getItem(STORAGE_KEY);
+  const stored = safeStorage.get(STORAGE_KEY);
   return stored === "on" || stored === "off" ? stored : null;
 }
 
-function apply(pref: MotionPref | null) {
-  const html = document.documentElement;
-  if (pref) {
-    html.dataset.motion = pref;
-  } else {
-    delete html.dataset.motion;
-  }
+function apply(isOn: boolean) {
+  document.documentElement.dataset.motion = isOn ? "on" : "off";
 }
 
 export function initMotionToggle() {
@@ -22,9 +19,9 @@ export function initMotionToggle() {
 
   const osReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let pref = getStoredPref();
-  apply(pref);
 
   const isOn = () => pref === "on" || (pref === null && !osReducedMotion);
+  apply(isOn());
 
   const render = () => {
     button.setAttribute("aria-pressed", String(isOn()));
@@ -35,8 +32,8 @@ export function initMotionToggle() {
 
   button.addEventListener("click", () => {
     pref = isOn() ? "off" : "on";
-    localStorage.setItem(STORAGE_KEY, pref);
-    apply(pref);
+    safeStorage.set(STORAGE_KEY, pref);
+    apply(isOn());
     render();
   });
 }

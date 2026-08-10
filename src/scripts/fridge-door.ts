@@ -1,4 +1,8 @@
+import { shouldAnimate, canViewTransition } from "./motion";
+
 const MAX_ANGLE = 100;
+const DRAG_RATIO = 0.6;
+const DRAG_THRESHOLD_PX = 3;
 
 export function initFridgeDoor() {
   const tab = document.querySelector<HTMLButtonElement>("[data-pull-tab]");
@@ -10,6 +14,7 @@ export function initFridgeDoor() {
   let angle = 0;
   let open = false;
   let dragging = false;
+  let moved = false;
   let startX = 0;
   let startAngle = 0;
 
@@ -48,12 +53,16 @@ export function initFridgeDoor() {
   });
 
   tab.addEventListener("click", () => {
-    if (dragging) return;
+    if (moved) {
+      moved = false;
+      return;
+    }
     setOpenState(!open);
   });
 
   tab.addEventListener("pointerdown", (e) => {
     dragging = true;
+    moved = false;
     startX = e.clientX;
     startAngle = angle;
     tab.setPointerCapture(e.pointerId);
@@ -61,21 +70,21 @@ export function initFridgeDoor() {
 
   tab.addEventListener("pointermove", (e) => {
     if (!dragging) return;
-    const delta = (e.clientX - startX) * 0.6;
+    if (Math.abs(e.clientX - startX) > DRAG_THRESHOLD_PX) moved = true;
+    const delta = (e.clientX - startX) * DRAG_RATIO;
     setAngle(startAngle + delta);
   });
 
   const finishDrag = () => {
     if (!dragging) return;
     dragging = false;
-    setOpenState(angle > MAX_ANGLE / 2);
+    if (moved) setOpenState(angle > MAX_ANGLE / 2);
   };
 
   tab.addEventListener("pointerup", finishDrag);
   tab.addEventListener("pointercancel", finishDrag);
 
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reducedMotion && document.documentElement.dataset.motion !== "on") {
+  if (!shouldAnimate()) {
     setOpenState(true, false);
   }
 
@@ -89,7 +98,7 @@ export function initFridgeDoor() {
       window.scrollTo(0, 0);
       html.style.scrollBehavior = priorScrollBehavior;
     };
-    if (document.startViewTransition && html.dataset.motion !== "off") {
+    if (canViewTransition()) {
       document.startViewTransition(apply);
     } else {
       apply();

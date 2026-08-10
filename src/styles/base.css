@@ -16,7 +16,7 @@
     color: var(--color-text-lit);
     font-family: var(--font-body);
     line-height: 1.5;
-    min-height: 100vh;
+    min-height: 100svh;
   }
 
   h1, h2, h3, p {

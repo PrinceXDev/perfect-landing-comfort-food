@@ -1,3 +1,5 @@
+import { shouldAnimate } from "./motion";
+
 export function initCondensationMotion() {
   const svg = document.querySelector<SVGSVGElement>("svg[aria-hidden] filter#condensation-turbulence");
   if (!svg) return;
@@ -6,14 +8,10 @@ export function initCondensationMotion() {
   if (!root) return;
 
   const apply = () => {
-    const reduced =
-      document.documentElement.dataset.motion === "off" ||
-      (document.documentElement.dataset.motion !== "on" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    if (reduced) {
-      root.pauseAnimations();
-    } else {
+    if (shouldAnimate()) {
       root.unpauseAnimations();
+    } else {
+      root.pauseAnimations();
     }
   };
 

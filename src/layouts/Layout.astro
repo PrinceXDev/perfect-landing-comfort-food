@@ -48,14 +48,24 @@ const { title, description } = Astro.props;
 			import { initCondensationMotion } from "../scripts/condensation-motion";
 			import { initJarPuzzle } from "../scripts/jar-puzzle";
 
-			initMotionToggle();
-			initLitToggle();
-			initFridgeDoor();
-			initShelfStory();
-			initShelfGridNav();
-			initShelfNudge();
-			initCondensationMotion();
-			initJarPuzzle();
+			const inits = [
+				initMotionToggle,
+				initLitToggle,
+				initFridgeDoor,
+				initShelfStory,
+				initShelfGridNav,
+				initShelfNudge,
+				initCondensationMotion,
+				initJarPuzzle,
+			];
+
+			for (const init of inits) {
+				try {
+					init();
+				} catch (err) {
+					console.error(`${init.name} failed to initialise`, err);
+				}
+			}
 		</script>
 	</body>
 </html>

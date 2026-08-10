@@ -30,6 +30,34 @@ test("fridge door closes again on a second activation", async ({ page }) => {
   await expect(page.locator("[data-door-status]")).toHaveText("Fridge door closed.");
 });
 
+test("a real drag opens the door exactly once, not twice via a trailing click", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const pullTab = page.locator("[data-pull-tab]");
+  const box = (await pullTab.boundingBox())!;
+
+  const announcements: string[] = [];
+  await page.exposeFunction("__recordAnnouncement", (text: string) => {
+    announcements.push(text);
+  });
+  await page.evaluate(() => {
+    const live = document.querySelector("[data-door-status]");
+    if (!live) return;
+    new MutationObserver(() => {
+      (window as any).__recordAnnouncement(live.textContent ?? "");
+    }).observe(live, { childList: true, characterData: true, subtree: true });
+  });
+
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 150, box.y + box.height / 2, { steps: 8 });
+  await page.mouse.up();
+
+  await expect(pullTab).toHaveAttribute("aria-pressed", "true");
+  expect(announcements).toEqual(["Fridge door open. Light spills into the kitchen."]);
+});
+
 test("reheat button closes the door and scrolls to the hero", async ({ page }) => {
   await page.goto("/");
   await page.locator("[data-pull-tab]").focus();

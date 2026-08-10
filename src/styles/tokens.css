@@ -17,6 +17,11 @@
     --color-fridge-light-dim: oklch(78% 0.03 240);
     --color-fridge-glass: oklch(88% 0.04 220);
 
+    /* Link/accent text — distinct from --color-fridge-light, which stays
+       light in every mode because it's also used as a light *background*
+       paired with --color-text-dark on top of it. */
+    --color-link: var(--color-fridge-light);
+
     /* Text on the lit interior */
     --color-text-lit: oklch(92% 0.01 240);
     --color-text-lit-dim: oklch(70% 0.02 240);
@@ -48,18 +53,42 @@
     --color-kitchen-black-2: oklch(94% 0.01 240);
     --color-text-lit: var(--color-hc-fg);
     --color-text-lit-dim: oklch(38% 0.01 260);
+    --color-link: oklch(35% 0.12 240);
     --color-fridge-glass: oklch(45% 0.05 220);
+    --color-frost: oklch(30% 0.03 240);
+    --color-warm: oklch(45% 0.12 45);
   }
 
-  @media (prefers-contrast: more), (forced-colors: active) {
+  @media (prefers-contrast: more) {
     :root {
       color-scheme: light;
       --color-kitchen-black: var(--color-hc-bg);
       --color-kitchen-black-2: oklch(94% 0.01 240);
       --color-text-lit: var(--color-hc-fg);
       --color-text-lit-dim: oklch(38% 0.01 260);
-      --color-fridge-light: var(--color-hc-fg);
+      --color-link: oklch(35% 0.12 240);
       --color-fridge-glass: oklch(45% 0.05 220);
+      --color-frost: oklch(30% 0.03 240);
+      --color-warm: oklch(45% 0.12 45);
+    }
+  }
+
+  /*
+    forced-colors is a hard OS override (Windows Contrast Themes, etc.) —
+    the UA replaces text/background/link colors with the system palette
+    regardless of what we author, so we hand it real system keywords
+    instead of literal oklch() values the browser would just ignore anyway.
+  */
+  @media (forced-colors: active) {
+    :root {
+      --color-kitchen-black: Canvas;
+      --color-kitchen-black-2: Canvas;
+      --color-text-lit: CanvasText;
+      --color-text-lit-dim: CanvasText;
+      --color-link: LinkText;
+      --color-fridge-glass: CanvasText;
+      --color-frost: CanvasText;
+      --color-warm: CanvasText;
     }
   }
 }
