@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "astro check && playwright test"
+    "test": "astro check && vitest run && playwright test",
+    "test:unit": "vitest run"
   },
   "dependencies": {
     "astro": "^7.2.0"
@@ -20,6 +21,7 @@
     "@axe-core/playwright": "^4.12.1",
     "@playwright/test": "^1.62.1",
     "@types/node": "^26.2.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^3.2.7"
   }
 }

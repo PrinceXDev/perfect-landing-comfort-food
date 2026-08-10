@@ -47,6 +47,7 @@ const { title, description } = Astro.props;
 			import { initShelfNudge } from "../scripts/shelf-nudge";
 			import { initCondensationMotion } from "../scripts/condensation-motion";
 			import { initJarPuzzle } from "../scripts/jar-puzzle";
+			import { initEpilogue } from "../scripts/epilogue-init";
 
 			const inits = [
 				initMotionToggle,
@@ -57,6 +58,7 @@ const { title, description } = Astro.props;
 				initShelfNudge,
 				initCondensationMotion,
 				initJarPuzzle,
+				initEpilogue,
 			];
 
 			for (const init of inits) {

@@ -18,7 +18,8 @@ it is the whole interaction model.
 npm install
 npm run dev        # http://localhost:4321
 npm run build      # static output to ./dist/
-npm test           # Playwright + axe-core, headless Chromium — spins up a local dev server
+npm run test:unit  # Vitest — pure logic only, no browser
+npm test           # astro check + Vitest + Playwright/axe-core — spins up a local dev server
 ```
 
 To run the same test suite against the deployed site instead of a local server,
@@ -55,6 +56,31 @@ One value, read in one file, driving the whole scene. That's the authoring
 claim — it is *not* a performance claim; see [Performance](#performance)
 below for why `backdrop-filter` was deliberately kept out of this set.
 
+## The ending writes itself
+
+The closing line in the last act isn't fixed — it's chosen from ~10
+hand-written sentences based on what you actually did during the visit:
+which shelves you opened, whether you found the jar hidden behind the ice
+tray and peas, whether you closed the fridge door and opened it again,
+whether you navigated the whole page by keyboard alone, and where you
+lingered longest. Nothing is generated and nothing leaves the browser — it's
+a pure decision tree ([`epilogue.ts`](src/scripts/epilogue.ts)) over signals
+tracked in memory for the current visit only
+([`epilogue-signals.ts`](src/scripts/epilogue-signals.ts)).
+
+- The paragraph's default text is already present in the static HTML
+  ([`index.astro`](src/pages/index.astro)); JS swaps it once, if it runs at
+  all. If JS fails, the visitor sees exactly what the page shows today.
+- The line commits when the visitor scrolls past the freezer act — before
+  anyone, sighted or using a screen reader, physically reaches the sentence.
+  No `aria-live`, because nothing is interrupting anything already being read.
+- The keyboard-only branch exists because a keyboard-only visitor did
+  something measurably true (no `pointerdown` fired, but real input did),
+  and the accessibility build's own side effects become part of the story
+  instead of a separately demoed feature.
+- See [`/accessibility`](src/pages/accessibility.astro) for the explicit
+  no-persistence guarantee.
+
 ## Structure
 
 ```
@@ -77,7 +103,10 @@ src/
 │   ├── jar-puzzle.ts         # the hidden-jar micro-puzzle in the freezer
 │   ├── condensation-motion.ts# pauses the SVG SMIL animation under reduced motion
 │   ├── motion-toggle.ts      # persisted html[data-motion] state
-│   └── lit-toggle.ts         # persisted "turn on the kitchen light" high-contrast mode
+│   ├── lit-toggle.ts         # persisted "turn on the kitchen light" high-contrast mode
+│   ├── epilogue-signals.ts   # in-memory tracker for the closing-line signals
+│   ├── epilogue.ts           # pure selectEpilogue(signals) decision tree, unit-tested
+│   └── epilogue-init.ts      # wires signals to the DOM, commits the line on freezer-exit
 └── styles/
     ├── tokens.css             # OKLCH palette, @property definitions, lit-mode overrides
     ├── base.css               # reset, focus rings, skip link
@@ -118,6 +147,11 @@ written to be read, not skimmed past. Summary:
 npm test
 ```
 
+Vitest unit tests in [`src/scripts/`](src/scripts/):
+
+- `epilogue.test.ts` — one assertion per branch of `selectEpilogue`, pure
+  logic, no DOM, no browser.
+
 Playwright specs in [`tests/`](tests/):
 
 - `accessibility.spec.ts` — axe-core, zero violations, checked in four states
@@ -130,6 +164,9 @@ Playwright specs in [`tests/`](tests/):
 - `mobile.spec.ts` — iPhone 13 viewport: no horizontal overflow, header
   controls don't collide with the hero note, tap-to-open works, and shelf
   items/reheat button meet the 24×24 CSS px minimum target size.
+- `epilogue.spec.ts` — end-to-end proof of two full paths: a keyboard-only
+  visit that solves the jar, and a scroll-through with nothing opened —
+  each asserting the correct emergent closing line.
 
 ## Performance
 
