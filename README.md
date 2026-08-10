@@ -1,5 +1,7 @@
 # The 2 A.M. Fridge
 
+**Live:** https://the-2-am-fridge.netlify.app/
+
 *"The one that's just a fridge."*
 
 A pitch-black kitchen. You open the fridge. That rectangle of cold light is the
@@ -109,7 +111,7 @@ written to be read, not skimmed past. Summary:
 npm test
 ```
 
-11 Playwright specs in [`tests/`](tests/):
+Playwright specs in [`tests/`](tests/):
 
 - `accessibility.spec.ts` — axe-core, zero violations, checked in four states
   (default, accessibility page, door open, story panel open) plus a
@@ -118,6 +120,9 @@ npm test
   the reheat-and-scroll-to-top reset.
 - `shelf-story.spec.ts` — the View Transition item→story morph and focus
   return, roving-tabindex arrow navigation, the jar puzzle's gating logic.
+- `mobile.spec.ts` — iPhone 13 viewport: no horizontal overflow, header
+  controls don't collide with the hero note, tap-to-open works, and shelf
+  items/reheat button meet the 24×24 CSS px minimum target size.
 
 ## Performance
 
