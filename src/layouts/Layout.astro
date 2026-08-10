@@ -1,0 +1,61 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content={description} />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+	</head>
+	<body data-kitchen>
+		<a href="#main" class="skip-link">Skip to main content</a>
+
+		<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+			<filter id="condensation-turbulence">
+				<feTurbulence type="fractalNoise" baseFrequency="0.02 0.09" numOctaves="2" seed="7" result="noise">
+					<animate
+						attributeName="baseFrequency"
+						dur="40s"
+						values="0.02 0.09; 0.03 0.12; 0.02 0.09"
+						repeatCount="indefinite"
+					/>
+				</feTurbulence>
+				<feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.6 0.6 0.6 0 0" />
+				<feComposite operator="in" in2="SourceGraphic" />
+			</filter>
+		</svg>
+
+		<slot />
+		<script>
+			import { initMotionToggle } from "../scripts/motion-toggle";
+			import { initLitToggle } from "../scripts/lit-toggle";
+			import { initFridgeDoor } from "../scripts/fridge-door";
+			import { initShelfStory } from "../scripts/shelf-story";
+			import { initShelfGridNav } from "../scripts/shelf-grid-nav";
+			import { initShelfNudge } from "../scripts/shelf-nudge";
+			import { initCondensationMotion } from "../scripts/condensation-motion";
+			import { initJarPuzzle } from "../scripts/jar-puzzle";
+
+			initMotionToggle();
+			initLitToggle();
+			initFridgeDoor();
+			initShelfStory();
+			initShelfGridNav();
+			initShelfNudge();
+			initCondensationMotion();
+			initJarPuzzle();
+		</script>
+	</body>
+</html>

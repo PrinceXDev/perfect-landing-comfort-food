@@ -1,0 +1,178 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+	title="Accessibility — The 2 A.M. Fridge"
+	description="What was actually decided, and why, for The 2 A.M. Fridge."
+>
+	<main id="main" class="a11y-page">
+		<article>
+			<h1>Accessibility</h1>
+			<p class="a11y-page__intro">
+				This page documents the specific decisions made in this build, not a generic policy. If
+				something below stops being true, it's a bug — please report it.
+			</p>
+
+			<section aria-labelledby="motion-heading">
+				<h2 id="motion-heading">Motion</h2>
+				<p>
+					The motion toggle in the header (<strong>Motion: on/off</strong>) is a real CSS state —
+					<code>html[data-motion]</code> — not a one-time sweep over running animations. It
+					defaults to your OS's <code>prefers-reduced-motion</code> setting and is remembered
+					across visits via <code>localStorage</code>.
+				</p>
+				<p>Under reduced motion or the toggle set to off:</p>
+				<ul>
+					<li>The fridge door is already open on load. There is no swing animation to sit through.</li>
+					<li>The pull-tab's idle "breathing" glow animation is disabled.</li>
+					<li>The shelf-item physics nudge (hover-to-jostle neighbours) is a no-op.</li>
+					<li>
+						The condensation effect's SVG <code>&lt;animate&gt;</code> is explicitly paused via
+						<code>SVGSVGElement.pauseAnimations()</code> — CSS media queries cannot reach SMIL
+						animations inside an SVG filter, so this one is paused with JavaScript, watching both
+						the toggle and the OS setting.
+					</li>
+					<li>View Transition morphs (shelf item → story panel) fall back to an instant swap.</li>
+				</ul>
+			</section>
+
+			<section aria-labelledby="keyboard-heading">
+				<h2 id="keyboard-heading">Keyboard</h2>
+				<ul>
+					<li>
+						<strong>Opening the fridge door</strong> is drag-operable, but dragging is never the
+						only way — <kbd>Enter</kbd> or <kbd>Space</kbd> on the pull-tab toggles it fully open
+						or closed. This satisfies WCAG <strong>2.5.7 Dragging Movements</strong> (AA): every
+						dragging interaction on this page has a single-pointer, non-dragging equivalent.
+					</li>
+					<li>
+						<strong>Shelf items</strong> are laid out as a real 2D grid widget: arrow keys move
+						focus row/column, <kbd>Home</kbd>/<kbd>End</kbd> jump to the first/last item, and
+						only the currently-focused item is in the tab sequence (roving <code>tabindex</code>).
+					</li>
+					<li>
+						<strong>The jar-in-the-back puzzle</strong> in the freezer is two ordinary buttons —
+						no drag, no timing requirement. Moving both reveals a third button; there's no
+						pointer-only path through it.
+					</li>
+					<li>
+						<strong>The story panel</strong> is a real <code>role="dialog"</code>: opening it
+						moves focus to its close button, and <kbd>Escape</kbd> closes it and returns focus to
+						the item that opened it.
+					</li>
+				</ul>
+			</section>
+
+			<section aria-labelledby="structure-heading">
+				<h2 id="structure-heading">Structure</h2>
+				<p>
+					Every "shelf" is a <code>&lt;section&gt;</code> with its own <code>&lt;h2&gt;</code>. The
+					page reads as a linear document top to bottom with CSS off — the dark kitchen and the
+					fridge light are entirely decorative layers on top of ordinary content, not a
+					replacement for it. Decorative elements (the door panel, the lightwell glow, the
+					condensation) all carry <code>aria-hidden="true"</code>.
+				</p>
+				<p>
+					The fridge door's open/closed state is announced through a polite <code>aria-live</code>
+					region ("Fridge door open. Light spills into the kitchen.") — the light itself is a
+					visual effect, so the state is also available as text.
+				</p>
+			</section>
+
+			<section aria-labelledby="contrast-heading">
+				<h2 id="contrast-heading">Contrast &amp; the lit-kitchen mode</h2>
+				<p>
+					The default palette is intentionally low-contrast in the dark (that's the whole point of
+					a kitchen at 2 a.m.), but a fully accessible alternative is one click away:
+					<strong>"Turn on the kitchen light"</strong> flattens the entire page — background,
+					shelf cards, freezer, everything — to a token pair that clears
+					<strong>7:1</strong> (WCAG 1.4.6, exceeding the 4.5:1 minimum in 1.4.3). This isn't a
+					separate theme maintained on the side: it's the same tokens, reassigned. The same
+					flattening happens automatically under <code>prefers-contrast: more</code> and
+					<code>forced-colors: active</code> (tested against Windows 11 Contrast Themes).
+				</p>
+				<p>
+					Palette values are authored in OKLCH for perceptually even steps, but contrast ratios
+					were verified with an sRGB-based checker — OKLCH lightness is not a stand-in for WCAG's
+					sRGB relative luminance.
+				</p>
+			</section>
+
+			<section aria-labelledby="motion-actuation-heading">
+				<h2 id="motion-actuation-heading">What this page doesn't do</h2>
+				<ul>
+					<li>No audio autoplays anywhere.</li>
+					<li>No content relies on <code>DeviceMotionEvent</code> or device tilt.</li>
+					<li>Nothing requires hover alone — every hover-revealed state has a focus-visible equivalent.</li>
+					<li>No interactive target is smaller than 24×24 CSS px (WCAG 2.5.8).</li>
+				</ul>
+			</section>
+
+			<p class="a11y-page__footer">
+				<a href="/">← Back to the fridge</a>
+			</p>
+		</article>
+	</main>
+</Layout>
+
+<style>
+	.a11y-page {
+		max-width: 42rem;
+		margin-inline: auto;
+		padding: 4rem 1.5rem 6rem;
+		line-height: 1.7;
+	}
+
+	.a11y-page h1 {
+		font-family: var(--font-display);
+		font-size: clamp(1.8rem, 5vw, 2.6rem);
+		margin-bottom: 1.5rem;
+	}
+
+	.a11y-page h2 {
+		font-family: var(--font-display);
+		font-size: 1.3rem;
+		margin-top: 2.5rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.a11y-page__intro {
+		color: var(--color-text-lit-dim);
+		margin-bottom: 1rem;
+	}
+
+	.a11y-page p,
+	.a11y-page li {
+		color: var(--color-text-lit-dim);
+	}
+
+	.a11y-page ul {
+		padding-left: 1.25rem;
+	}
+
+	.a11y-page li {
+		margin-bottom: 0.5rem;
+	}
+
+	.a11y-page code,
+	.a11y-page kbd {
+		font-family: ui-monospace, "SF Mono", Consolas, monospace;
+		font-size: 0.9em;
+		background: var(--color-kitchen-black-2);
+		padding: 0.1em 0.4em;
+		border-radius: 4px;
+	}
+
+	.a11y-page strong {
+		color: var(--color-text-lit);
+	}
+
+	.a11y-page a {
+		color: var(--color-fridge-light);
+	}
+
+	.a11y-page__footer {
+		margin-top: 3rem;
+	}
+</style>

@@ -1,0 +1,65 @@
+@layer tokens {
+  @property --light-intensity {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  :root {
+    color-scheme: dark;
+
+    /* Kitchen darkness — the page's resting state */
+    --color-kitchen-black: oklch(6% 0.01 260);
+    --color-kitchen-black-2: oklch(9% 0.01 260);
+
+    /* Fridge light — cold, faintly blue-white */
+    --color-fridge-light: oklch(96% 0.02 240);
+    --color-fridge-light-dim: oklch(78% 0.03 240);
+    --color-fridge-glass: oklch(88% 0.04 220);
+
+    /* Text on the lit interior */
+    --color-text-lit: oklch(92% 0.01 240);
+    --color-text-lit-dim: oklch(70% 0.02 240);
+    --color-text-dark: oklch(15% 0.01 260);
+
+    /* Accents used sparingly for warmth (memories, freezer frost break) */
+    --color-warm: oklch(70% 0.13 55);
+    --color-frost: oklch(90% 0.03 230);
+
+    /* High-contrast / lit-kitchen-mode pair, clears 7:1 on its own */
+    --color-hc-bg: oklch(100% 0 0);
+    --color-hc-fg: oklch(12% 0 0);
+
+    --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-display: "Fraunces", Georgia, serif;
+
+    --ease-spring: linear(
+      0, 0.454 6.6%, 0.813 13.6%, 0.967 18.5%, 1.049 22.7%,
+      1.08 25.1%, 1.098 27.6%, 1.106 30.4%, 1.098 34.1%,
+      1.056 40.86%, 1.007 51.3%, 0.987 62.5%, 1
+    );
+
+    --focus-ring: 0 0 0 3px var(--color-fridge-light), 0 0 0 5px var(--color-kitchen-black);
+  }
+
+  :root[data-lit="true"] {
+    color-scheme: light;
+    --color-kitchen-black: var(--color-hc-bg);
+    --color-kitchen-black-2: oklch(94% 0.01 240);
+    --color-text-lit: var(--color-hc-fg);
+    --color-text-lit-dim: oklch(38% 0.01 260);
+    --color-fridge-glass: oklch(45% 0.05 220);
+  }
+
+  @media (prefers-contrast: more), (forced-colors: active) {
+    :root {
+      color-scheme: light;
+      --color-kitchen-black: var(--color-hc-bg);
+      --color-kitchen-black-2: oklch(94% 0.01 240);
+      --color-text-lit: var(--color-hc-fg);
+      --color-text-lit-dim: oklch(38% 0.01 260);
+      --color-fridge-light: var(--color-hc-fg);
+      --color-fridge-glass: oklch(45% 0.05 220);
+    }
+  }
+}

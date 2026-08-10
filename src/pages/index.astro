@@ -1,0 +1,195 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ShelfAct from "../components/ShelfAct.astro";
+import { topShelf, middleShelf, drawer, freezer, hiddenJar } from "../data/shelves";
+---
+
+<Layout
+	title="The 2 A.M. Fridge"
+	description="A pitch-black kitchen, a fridge door, and everything eaten alone at night."
+>
+	<header class="lit-toggle">
+		<a href="/accessibility">
+			<span class="lit-toggle__label-full">Accessibility</span>
+			<span class="lit-toggle__label-short" aria-hidden="true">A11y</span>
+		</a>
+		<button type="button" data-motion-toggle aria-pressed="false">Motion</button>
+		<button type="button" data-lit-toggle aria-pressed="false" aria-label="Turn on the kitchen light">
+			<span class="lit-toggle__label-full" aria-hidden="true">Turn on the kitchen light</span>
+			<span class="lit-toggle__label-short" aria-hidden="true">Light</span>
+		</button>
+	</header>
+
+	<div class="kitchen-lightwell" aria-hidden="true"></div>
+
+	<div role="status" aria-live="polite" class="visually-hidden" data-door-status></div>
+
+	<main id="main">
+		<article class="kitchen">
+			<section class="hero" aria-labelledby="hero-heading">
+				<p class="hero__ambient-note">2:14 a.m.</p>
+
+				<h1 id="hero-heading" class="visually-hidden">The 2 A.M. Fridge</h1>
+
+				<div class="fridge-door">
+					<div class="door-outline" aria-hidden="true"></div>
+					<div class="door-panel anim" data-door-panel aria-hidden="true"></div>
+					<button
+						type="button"
+						class="pull-tab anim"
+						data-pull-tab
+						aria-pressed="false"
+						aria-label="Open the fridge door"
+					></button>
+				</div>
+
+				<p class="hero__line">Everyone falls asleep. The fridge doesn't.</p>
+				<p class="hero__hint">Open the door to see what's inside.</p>
+			</section>
+
+			<ShelfAct
+				id="top-shelf"
+				heading="Top shelf"
+				intro="The respectable stuff. Condiments. Someone else's yoghurt. Light comedy, before the night gets serious."
+				items={topShelf}
+			/>
+
+			<ShelfAct
+				id="middle-shelf"
+				heading="Middle shelf"
+				intro="Leftovers, in containers that don't match their lids. This is where the tone turns."
+				items={middleShelf}
+			/>
+
+			<ShelfAct
+				id="drawer"
+				heading="The drawer"
+				intro="Vegetables bought with good intentions, softening. The person you meant to be this week."
+				items={drawer}
+			/>
+
+			<section class="shelf-act freezer-act" aria-labelledby="freezer-heading" data-shelf-act="freezer">
+				<h2 id="freezer-heading" class="shelf-act__heading">The freezer</h2>
+				<p class="shelf-act__intro">
+					A separate compartment. Things kept too long, because some decisions you just don't
+					make today.
+				</p>
+
+				<div class="shelf" data-shelf-grid>
+					{
+						freezer.map((item) => (
+							<button
+								type="button"
+								class="shelf-item"
+								data-shelf-item
+								data-label={item.label}
+								data-story={item.story}
+								data-vt-name={`shelf-${item.id}`}
+								aria-label={`${item.label} — ${item.hint}`}
+								tabindex="-1"
+							>
+								<span class="shelf-item__label">{item.label}</span>
+								<span class="shelf-item__hint">{item.hint}</span>
+							</button>
+						))
+					}
+				</div>
+				<div class="shelf__condensation anim" aria-hidden="true"></div>
+
+				<div class="jar-puzzle" data-jar-puzzle>
+					<p class="jar-puzzle__intro">
+						Something is pushed all the way to the back. You'll have to move two things to reach
+						it.
+					</p>
+					<div class="jar-puzzle__front">
+						<button type="button" class="jar-puzzle__blocker anim" data-jar-blocker="0" aria-pressed="false">
+							Move the ice tray
+						</button>
+						<button type="button" class="jar-puzzle__blocker anim" data-jar-blocker="1" aria-pressed="false">
+							Move the bag of peas
+						</button>
+					</div>
+					<p class="visually-hidden" role="status" aria-live="polite" data-jar-status></p>
+					<button
+						type="button"
+						class="jar-puzzle__jar anim"
+						data-jar-item
+						data-label={hiddenJar.label}
+						data-story={hiddenJar.story}
+						data-vt-name={`shelf-${hiddenJar.id}`}
+						aria-label={`${hiddenJar.label} — ${hiddenJar.hint}`}
+						disabled
+					>
+						<span class="shelf-item__label">{hiddenJar.label}</span>
+						<span class="shelf-item__hint" data-jar-hint>{hiddenJar.hint}</span>
+					</button>
+				</div>
+			</section>
+
+			<section class="close-act" aria-labelledby="close-heading">
+				<h2 id="close-heading" class="visually-hidden">Close the door</h2>
+				<p class="close-act__line">You always mean to eat it while it's hot.</p>
+				<button type="button" class="close-act__reheat" data-reheat>
+					Close the door
+				</button>
+			</section>
+		</article>
+	</main>
+
+	<div class="story-panel" data-story-panel hidden role="dialog" aria-modal="true" aria-labelledby="story-title">
+		<div class="story-panel__inner">
+			<button type="button" class="story-panel__close" data-story-close aria-label="Close story">
+				Close
+			</button>
+			<h2 id="story-title" data-story-title></h2>
+			<p data-story-body></p>
+		</div>
+	</div>
+</Layout>
+
+<style>
+	.story-panel {
+		position: fixed;
+		inset: 0;
+		z-index: 60;
+		background: color-mix(in oklch, var(--color-kitchen-black) 90%, transparent);
+		display: grid;
+		place-items: center;
+		padding: 2rem;
+	}
+
+	.story-panel[hidden] {
+		display: none;
+	}
+
+	.story-panel__inner {
+		max-width: 32rem;
+		background: var(--color-kitchen-black-2);
+		border-radius: 12px;
+		padding: 2.5rem;
+		position: relative;
+	}
+
+	.story-panel__close {
+		position: absolute;
+		top: 1rem;
+		right: 1rem;
+		font-size: 0.85rem;
+		color: var(--color-text-lit-dim);
+		min-width: 24px;
+		min-height: 24px;
+		padding: 0.5rem 0.75rem;
+	}
+
+	.story-panel h2 {
+		font-family: var(--font-display);
+		font-size: 1.4rem;
+		margin-bottom: 1rem;
+		padding-right: 4rem;
+	}
+
+	.story-panel p {
+		color: var(--color-text-lit-dim);
+		line-height: 1.7;
+	}
+</style>

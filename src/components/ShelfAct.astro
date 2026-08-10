@@ -1,0 +1,39 @@
+---
+import type { ShelfItem } from "../data/shelves";
+
+interface Props {
+  id: string;
+  heading: string;
+  intro: string;
+  items: ShelfItem[];
+}
+
+const { id, heading, intro, items } = Astro.props;
+const headingId = `${id}-heading`;
+---
+
+<section class="shelf-act" aria-labelledby={headingId} data-shelf-act={id}>
+	<h2 id={headingId} class="shelf-act__heading">{heading}</h2>
+	<p class="shelf-act__intro">{intro}</p>
+
+	<div class="shelf" data-shelf-grid>
+		{
+			items.map((item) => (
+				<button
+					type="button"
+					class="shelf-item"
+					data-shelf-item
+					data-label={item.label}
+					data-story={item.story}
+					data-vt-name={`shelf-${item.id}`}
+					aria-label={`${item.label} — ${item.hint}`}
+					tabindex="-1"
+				>
+					<span class="shelf-item__label">{item.label}</span>
+					<span class="shelf-item__hint">{item.hint}</span>
+				</button>
+			))
+		}
+	</div>
+	<div class="shelf__condensation anim" aria-hidden="true"></div>
+</section>

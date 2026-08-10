@@ -1,0 +1,41 @@
+/*
+  Motion is a CSS state (html[data-motion]), never a one-time JS sweep —
+  a snapshot sweep misses anything created after it runs, plus rAF/canvas loops.
+  Defaults to the OS setting via the reduced-motion media query below,
+  and is overridden by the explicit toggle once the user picks a value.
+*/
+@layer motion {
+  html[data-motion="off"] .anim {
+    animation: none !important;
+    animation-timeline: none !important;
+    transition-duration: 1ms !important;
+  }
+
+  html[data-motion="off"] .anim--crossfade {
+    transition: opacity 200ms linear !important;
+  }
+
+  html[data-motion="off"] .door-panel {
+    transition: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion="on"]) {
+      scroll-behavior: auto;
+    }
+
+    html:not([data-motion="on"]) .anim {
+      animation: none;
+      animation-timeline: none;
+      transition-duration: 1ms;
+    }
+
+    html:not([data-motion="on"]) .anim--crossfade {
+      transition: opacity 200ms linear;
+    }
+
+    html:not([data-motion="on"]) .door-panel {
+      transition: none;
+    }
+  }
+}

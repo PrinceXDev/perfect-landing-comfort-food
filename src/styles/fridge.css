@@ -1,0 +1,383 @@
+@layer fridge {
+  .kitchen {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /*
+    The light is one variable, --light-intensity, feeding filter/mask/opacity —
+    never layout- or paint-heavy properties. Everything below reads it.
+  */
+  .kitchen-lightwell {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(
+      circle at var(--door-x, 50%) var(--door-y, 40%),
+      var(--color-fridge-light) 0%,
+      var(--color-fridge-glass) 25%,
+      transparent 70%
+    );
+    opacity: calc(var(--light-intensity) * 0.55);
+    mix-blend-mode: screen;
+  }
+
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 2rem 1.5rem;
+    position: relative;
+  }
+
+  .hero__ambient-note {
+    position: absolute;
+    top: 4.5rem;
+    inset-inline: 0;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--color-text-lit-dim);
+  }
+
+  @media (max-width: 30rem) {
+    .hero__ambient-note {
+      top: 3.75rem;
+    }
+  }
+
+  .fridge-door {
+    position: relative;
+    width: min(70vw, 320px);
+    aspect-ratio: 3 / 5;
+    perspective: 1400px;
+  }
+
+  .door-outline {
+    position: absolute;
+    inset: 0;
+    border: 2px solid color-mix(in oklch, var(--color-fridge-glass) calc(var(--light-intensity) * 100%), transparent);
+    border-radius: 6px;
+    filter: brightness(calc(0.4 + var(--light-intensity) * 0.9));
+    transition: filter 200ms linear;
+  }
+
+  .door-panel {
+    position: absolute;
+    inset: 0;
+    background: var(--color-kitchen-black-2);
+    border-radius: 6px;
+    transform-origin: left center;
+    transform: rotateY(calc(var(--door-angle, 0deg) * -1));
+    transition: transform 650ms var(--ease-spring);
+    box-shadow: inset 0 0 40px rgb(0 0 0 / 0.6);
+  }
+
+  .pull-tab {
+    position: absolute;
+    right: 12%;
+    top: 50%;
+    translate: 0 -50%;
+    width: 2.5rem;
+    height: 5rem;
+    min-width: 24px;
+    min-height: 24px;
+    border-radius: 3px;
+    background: var(--color-fridge-glass);
+    opacity: 0.85;
+    animation: breathe 3.2s ease-in-out infinite;
+    touch-action: none;
+  }
+
+  @keyframes breathe {
+    0%, 100% { box-shadow: 0 0 6px 1px color-mix(in oklch, var(--color-fridge-glass) 60%, transparent); }
+    50% { box-shadow: 0 0 16px 4px color-mix(in oklch, var(--color-fridge-glass) 80%, transparent); }
+  }
+
+  html[data-motion="off"] .pull-tab {
+    animation: none;
+  }
+
+  .hero__line {
+    margin-top: 2.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 3vw, 1.6rem);
+    max-width: 30ch;
+    color: color-mix(in oklch, var(--color-text-lit) calc(30% + var(--light-intensity) * 70%), var(--color-text-lit-dim));
+  }
+
+  .hero__hint {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: var(--color-text-lit-dim);
+  }
+
+  /* --- Shelf act --- */
+  .shelf-act {
+    position: relative;
+    z-index: 2;
+    padding: 6rem 1.5rem;
+    max-width: 60rem;
+    margin-inline: auto;
+  }
+
+  .shelf-act__heading {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+    margin-bottom: 0.5rem;
+  }
+
+  .shelf-act__intro {
+    color: var(--color-text-lit-dim);
+    max-width: 40ch;
+    margin-bottom: 2.5rem;
+  }
+
+  .shelf {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1.25rem;
+    background: linear-gradient(to bottom, transparent, color-mix(in oklch, var(--color-fridge-glass) 8%, transparent));
+    padding: 1.5rem 1rem 2.5rem;
+    border-bottom: 3px solid color-mix(in oklch, var(--color-fridge-glass) 25%, transparent);
+  }
+
+  /* Condensation on the glass shelf edge — slow feTurbulence, barely-there */
+  .shelf__condensation {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 3rem;
+    pointer-events: none;
+    opacity: calc(var(--light-intensity) * 0.35);
+    filter: url(#condensation-turbulence);
+    background: linear-gradient(to top, color-mix(in oklch, var(--color-frost) 40%, transparent), transparent);
+  }
+
+  .shelf-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 1rem;
+    background: var(--color-kitchen-black-2);
+    border-radius: 8px;
+    text-align: left;
+    min-height: 96px;
+    transition: transform 220ms var(--ease-spring), background 220ms ease;
+  }
+
+  .shelf-item:hover,
+  .shelf-item:focus-visible {
+    transform: translateY(-3px);
+    background: color-mix(in oklch, var(--color-kitchen-black-2) 70%, var(--color-fridge-glass) 8%);
+  }
+
+  /*
+    Cast shadow: a duplicated, blurred, skewed silhouette behind each item,
+    thrown away from the light origin (top-centre door). No shadow maps —
+    just transform on a pseudo-element, driven by --light-intensity.
+  */
+  .shelf-item::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-kitchen-black);
+    border-radius: 8px;
+    transform-origin: top center;
+    transform: scaleY(0.6) skewX(-8deg) translateY(60%);
+    filter: blur(6px);
+    opacity: calc(var(--light-intensity) * 0.5);
+    pointer-events: none;
+  }
+
+  .shelf-item__label {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .shelf-item__hint {
+    font-size: 0.8rem;
+    color: var(--color-text-lit-dim);
+  }
+
+  .lit-toggle {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    left: 1rem;
+    z-index: 50;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.4rem;
+  }
+
+  .lit-toggle button,
+  .lit-toggle a {
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    background: var(--color-kitchen-black-2);
+    border: 1px solid color-mix(in oklch, var(--color-fridge-glass) 30%, transparent);
+    font-size: 0.8rem;
+    color: var(--color-text-lit);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .lit-toggle button[aria-pressed="true"] {
+    background: var(--color-fridge-light);
+    color: var(--color-text-dark);
+  }
+
+  .lit-toggle__label-short {
+    display: none;
+  }
+
+  @media (max-width: 30rem) {
+    .lit-toggle {
+      gap: 0.3rem;
+    }
+
+    .lit-toggle button,
+    .lit-toggle a {
+      padding: 0.5rem 0.6rem;
+      font-size: 0.7rem;
+    }
+
+    .lit-toggle__label-full {
+      display: none;
+    }
+
+    .lit-toggle__label-short {
+      display: inline;
+    }
+  }
+
+  /* --- Freezer: colder palette, frosted cards, its own compartment --- */
+  .freezer-act {
+    background: linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--color-frost) 6%, transparent),
+      transparent 60%
+    );
+  }
+
+  .freezer-act .shelf-act__heading {
+    color: var(--color-frost);
+  }
+
+  .freezer-act .shelf {
+    border-bottom-color: color-mix(in oklch, var(--color-frost) 30%, transparent);
+  }
+
+  .freezer-act .shelf-item {
+    background: color-mix(in oklch, var(--color-kitchen-black-2) 85%, var(--color-frost) 6%);
+    border: 1px solid color-mix(in oklch, var(--color-frost) 15%, transparent);
+  }
+
+  .freezer-act .shelf-item:hover,
+  .freezer-act .shelf-item:focus-visible {
+    background: color-mix(in oklch, var(--color-kitchen-black-2) 70%, var(--color-frost) 12%);
+  }
+
+  /* --- Jar-in-the-back puzzle --- */
+  .jar-puzzle {
+    position: relative;
+    max-width: 28rem;
+    margin: 3rem auto 0;
+    padding: 1.5rem;
+    border-radius: 10px;
+    background: color-mix(in oklch, var(--color-kitchen-black-2) 90%, var(--color-frost) 5%);
+  }
+
+  .jar-puzzle__intro {
+    font-size: 0.85rem;
+    color: var(--color-text-lit-dim);
+    margin-bottom: 1rem;
+  }
+
+  .jar-puzzle__front {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .jar-puzzle__blocker {
+    flex: 1;
+    padding: 0.75rem;
+    border-radius: 8px;
+    background: color-mix(in oklch, var(--color-kitchen-black-2) 70%, var(--color-frost) 10%);
+    border: 1px solid color-mix(in oklch, var(--color-frost) 20%, transparent);
+    font-size: 0.85rem;
+    transition: transform 300ms var(--ease-spring), opacity 300ms ease;
+  }
+
+  .jar-puzzle__blocker[data-moved="true"] {
+    opacity: 0.35;
+    transform: translateX(var(--jar-blocker-shift, -120%));
+    pointer-events: none;
+  }
+
+  .jar-puzzle__blocker[data-jar-blocker="1"][data-moved="true"] {
+    --jar-blocker-shift: 120%;
+  }
+
+  .jar-puzzle__jar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 1rem;
+    border-radius: 8px;
+    text-align: left;
+    background: color-mix(in oklch, var(--color-kitchen-black-2) 60%, var(--color-frost) 15%);
+    border: 1px solid color-mix(in oklch, var(--color-frost) 35%, transparent);
+    opacity: 0.3;
+    filter: blur(2px);
+    transition: opacity 400ms ease, filter 400ms ease;
+  }
+
+  .jar-puzzle__jar:not(:disabled) {
+    opacity: 1;
+    filter: none;
+    cursor: pointer;
+  }
+
+  .jar-puzzle__jar:disabled {
+    cursor: not-allowed;
+  }
+
+  /* --- Close act --- */
+  .close-act {
+    min-height: 80vh;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 4rem 1.5rem;
+  }
+
+  .close-act__line {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    max-width: 32ch;
+    color: var(--color-text-lit);
+  }
+
+  .close-act__reheat {
+    margin-top: 2.5rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklch, var(--color-fridge-glass) 40%, transparent);
+    background: var(--color-kitchen-black-2);
+    font-size: 0.9rem;
+  }
+
+  .close-act__reheat:hover,
+  .close-act__reheat:focus-visible {
+    background: color-mix(in oklch, var(--color-kitchen-black-2) 70%, var(--color-fridge-glass) 10%);
+  }
+}
